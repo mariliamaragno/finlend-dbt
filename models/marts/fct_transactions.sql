@@ -1,12 +1,47 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='incremental',
+        incremental_strategy='delete+insert',
+        unique_key='transaction_id'
+    )
+}}
 
 -- Grao: uma linha por transaction_id, com o status mais recente.
 -- Datas de negocio em horario de Brasilia. Taxas ficam em fct_settlements.
+--
+-- Incremental: recalcula so as transacoes afetadas desde a ultima carga
+-- (linha nova em raw.transactions ou repasse novo), com janela de 3 dias.
+-- O recalculo usa o historico completo de cada transacao afetada.
 
-with transacoes as (
-    select * from {{ ref('stg_transactions') }}
+{% set janela_dias = 3 %}
+
+with
+
+{% if is_incremental() %}
+marca_dagua as (
+    select max(_ingested_at) - interval '{{ janela_dias }} days' as desde
+    from {{ this }}
 ),
 
+afetadas as (
+    select transaction_id
+    from {{ source('raw', 'transactions') }}
+    where _ingested_at > (select desde from marca_dagua)
+
+    union
+
+    select unnest(transaction_ids) as transaction_id
+    from {{ source('raw', 'settlements') }}
+    where _ingested_at > (select desde from marca_dagua)
+),
+{% endif %}
+
+transacoes as (
+    select * from {{ ref('stg_transactions') }}
+    {% if is_incremental() %}
+    where transaction_id in (select transaction_id from afetadas)
+    {% endif %}
+),
 repasses as (
     select transaction_id, settlement_id, settlement_date
     from {{ ref('int_settlement_transactions') }}
