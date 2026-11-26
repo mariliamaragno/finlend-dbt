@@ -31,10 +31,6 @@ models:
           - accepted_values:
               arguments:
                 values: ['pix', 'credit_card', 'debit_card', 'boleto']
-  - name: revenue_report
-    description: "report for revenue"
-  - name: merchant_summary
-    description: "summary by merchant"
   - name: stg_merchants
     description: "Merchants no estado atual. Grao: uma linha por merchant_id. Sem historico de nome."
     columns:
@@ -61,6 +57,55 @@ models:
     columns:
       - name: transaction_id
         description: "Cada transacao aparece em no maximo um repasse."
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_transactions')
+                field: transaction_id
+              config:
+                severity: warn
+  - name: fct_transactions
+    description: >
+      Fato de transacoes. Grao: uma linha por transaction_id, com o status mais
+      recente. Datas em horario de Brasilia. Nao contem taxas (ver fct_settlements).
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+      - name: merchant_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_merchants')
+                field: merchant_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['authorized', 'captured', 'refunded', 'chargeback', 'failed']
+  - name: fct_settlements
+    description: >
+      Fato de repasses. Grao: uma linha por settlement_id. Fonte da receita da
+      FinLend (fee_amount_cents).
+    columns:
+      - name: settlement_id
+        tests:
+          - unique
+          - not_null
+      - name: merchant_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_merchants')
+                field: merchant_id
+  - name: dim_merchants
+    description: "Dimensao de merchants. Grao: uma linha por merchant_id (estado atual)."
+    columns:
+      - name: merchant_id
         tests:
           - unique
           - not_null
