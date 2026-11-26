@@ -9,7 +9,28 @@ sources:
 
 models:
   - name: stg_transactions
-    description: "staging transactions"
+    description: >
+      Transacoes deduplicadas. Grao: uma linha por transaction_id, com o status
+      mais recente (ultima versao por updated_at, desempate por _ingested_at).
+      Transacoes cujo ultimo status e 'test' sao removidas.
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+      - name: merchant_id
+        tests:
+          - not_null
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['authorized', 'captured', 'refunded', 'chargeback', 'failed']
+      - name: payment_method
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['pix', 'credit_card', 'debit_card', 'boleto']
   - name: revenue_report
     description: "report for revenue"
   - name: merchant_summary
