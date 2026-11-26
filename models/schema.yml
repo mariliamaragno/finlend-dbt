@@ -35,3 +35,32 @@ models:
     description: "report for revenue"
   - name: merchant_summary
     description: "summary by merchant"
+  - name: stg_merchants
+    description: "Merchants no estado atual. Grao: uma linha por merchant_id. Sem historico de nome."
+    columns:
+      - name: merchant_id
+        tests:
+          - unique
+          - not_null
+  - name: stg_settlements
+    description: "Repasses. Grao: uma linha por settlement_id. A taxa e do repasse inteiro."
+    columns:
+      - name: settlement_id
+        tests:
+          - unique
+          - not_null
+      - name: merchant_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_merchants')
+                field: merchant_id
+  - name: int_settlement_transactions
+    description: "Ponte repasse x transacao. Grao: uma linha por (settlement_id, transaction_id)."
+    columns:
+      - name: transaction_id
+        description: "Cada transacao aparece em no maximo um repasse."
+        tests:
+          - unique
+          - not_null
