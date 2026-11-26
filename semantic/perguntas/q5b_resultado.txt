@@ -1,0 +1,24 @@
+⠋ Initiating query…⠙ Initiating query…✔ Success 🦄 - query completed after 0.06 seconds
+merchant      unique_customers
+----------  ------------------
+M016                       125
+M006                       123
+M013                       121
+M012                       121
+M007                       120
+M002                       120
+M001                       116
+M004                       115
+M011                       114
+M009                       114
+M015                       113
+M019                       112
+M017                       111
+M018                       109
+M003                       108
+M014                       108
+M008                       107
+M010                       107
+M005                       100
+M020                        85
+

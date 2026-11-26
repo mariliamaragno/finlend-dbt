@@ -1,0 +1,5 @@
+⠋ Initiating query…⠙ Initiating query…✔ Success 🦄 - query completed after 0.05 seconds
+metric_time__week      fee_revenue
+-------------------  -------------
+2026-11-09T00:00:00          537.8
+
