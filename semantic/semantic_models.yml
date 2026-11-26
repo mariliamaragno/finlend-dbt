@@ -1,0 +1,115 @@
+version: 2
+
+semantic_models:
+
+  - name: transactions
+    description: >
+      Transacoes no status mais recente. Grao: uma linha por transaction_id.
+      Todas as datas estao em horario de Brasilia (America/Sao_Paulo).
+      Nao contem taxas: receita da FinLend esta no modelo settlements.
+    model: ref('fct_transactions')
+    defaults:
+      agg_time_dimension: created_date
+    entities:
+      - name: transaction
+        type: primary
+        expr: transaction_id
+      - name: merchant
+        type: foreign
+        expr: merchant_id
+    dimensions:
+      - name: created_date
+        type: time
+        expr: created_date_brt
+        description: "Data de criacao da transacao, horario de Brasilia. Dimensao de tempo principal."
+        type_params:
+          time_granularity: day
+      - name: status_updated_date
+        type: time
+        expr: status_updated_date_brt
+        description: "Data da ultima mudanca de status (ex.: dia do estorno), horario de Brasilia."
+        type_params:
+          time_granularity: day
+      - name: status
+        type: categorical
+        description: "Status mais recente: authorized, captured, refunded, chargeback, failed."
+      - name: payment_method
+        type: categorical
+        description: "pix, credit_card, debit_card ou boleto."
+    measures:
+      - name: transactions
+        description: "Quantidade de transacoes (qualquer status)."
+        agg: count
+        expr: transaction_id
+      - name: captured_transactions
+        description: "Transacoes que foram capturadas (status atual captured, refunded ou chargeback)."
+        agg: sum
+        expr: case when is_captured then 1 else 0 end
+      - name: chargebacks
+        description: "Transacoes cujo status atual e chargeback."
+        agg: sum
+        expr: case when is_chargeback then 1 else 0 end
+      - name: refunds_by_refund_date
+        description: "Transacoes estornadas, contadas na data do estorno (nao na data de criacao)."
+        agg: sum
+        expr: case when is_refunded then 1 else 0 end
+        agg_time_dimension: status_updated_date
+      - name: tpv_brl
+        description: "Valor capturado em reais (inclui as depois estornadas/contestadas)."
+        agg: sum
+        expr: tpv_cents / 100.0
+      - name: net_tpv_brl
+        description: "Valor capturado que continua capturado (exclui estornos e chargebacks), em reais."
+        agg: sum
+        expr: net_tpv_cents / 100.0
+      - name: unique_customers
+        description: "Clientes distintos. Nao e aditivo: a soma por merchant nao e o total."
+        agg: count_distinct
+        expr: customer_id
+
+  - name: settlements
+    description: >
+      Repasses aos merchants. Grao: uma linha por settlement_id.
+      Fonte unica da receita da FinLend (taxas).
+    model: ref('fct_settlements')
+    defaults:
+      agg_time_dimension: settlement_date
+    entities:
+      - name: settlement
+        type: primary
+        expr: settlement_id
+      - name: merchant
+        type: foreign
+        expr: merchant_id
+    dimensions:
+      - name: settlement_date
+        type: time
+        description: "Data do repasse."
+        type_params:
+          time_granularity: day
+      - name: is_paid
+        type: categorical
+        description: "true se o repasse ja foi pago ao merchant."
+    measures:
+      - name: fee_revenue_brl
+        description: "Taxas retidas pela FinLend, em reais. Esta e a receita da FinLend."
+        agg: sum
+        expr: fee_amount_cents / 100.0
+      - name: gross_settled_brl
+        description: "Valor bruto repassado, em reais."
+        agg: sum
+        expr: gross_amount_cents / 100.0
+
+  - name: merchants
+    description: "Merchants no estado atual. Grao: uma linha por merchant_id."
+    model: ref('dim_merchants')
+    entities:
+      - name: merchant
+        type: primary
+        expr: merchant_id
+    dimensions:
+      - name: trade_name
+        type: categorical
+        description: "Nome fantasia ATUAL (pode ter mudado). Para filtrar com seguranca, use o merchant_id."
+      - name: mcc_code
+        type: categorical

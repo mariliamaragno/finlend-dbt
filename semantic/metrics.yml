@@ -1,0 +1,69 @@
+version: 2
+
+metrics:
+  - name: transactions
+    label: Transacoes
+    description: "Quantidade de transacoes, por data de criacao (Brasilia)."
+    type: simple
+    type_params:
+      measure: transactions
+
+  - name: tpv
+    label: TPV (R$)
+    description: "Volume capturado em reais, por data de criacao. Use para 'volume em valor'."
+    type: simple
+    type_params:
+      measure: tpv_brl
+
+  - name: net_tpv
+    label: TPV liquido (R$)
+    description: "Volume capturado que nao foi estornado nem contestado."
+    type: simple
+    type_params:
+      measure: net_tpv_brl
+
+  - name: chargebacks
+    label: Chargebacks
+    description: "Transacoes com status atual chargeback, pela data de criacao."
+    type: simple
+    type_params:
+      measure: chargebacks
+
+  - name: captured_transactions
+    label: Transacoes capturadas
+    description: "Transacoes capturadas (captured, refunded ou chargeback), pela data de criacao."
+    type: simple
+    type_params:
+      measure: captured_transactions
+
+  - name: chargeback_rate
+    label: Taxa de chargeback
+    description: >
+      chargebacks / transacoes capturadas, pela data de criacao da transacao.
+      Numerador: status atual chargeback. Denominador: status atual captured,
+      refunded ou chargeback (exclui authorized e failed).
+    type: ratio
+    type_params:
+      numerator: chargebacks
+      denominator: captured_transactions
+
+  - name: fee_revenue
+    label: Receita de taxas (R$)
+    description: "Receita da FinLend: taxas retidas nos repasses, pela data do repasse."
+    type: simple
+    type_params:
+      measure: fee_revenue_brl
+
+  - name: refunded_transactions
+    label: Transacoes estornadas
+    description: "Estornos contados na data do estorno (horario de Brasilia)."
+    type: simple
+    type_params:
+      measure: refunds_by_refund_date
+
+  - name: unique_customers
+    label: Clientes unicos
+    description: "Clientes distintos que transacionaram. Nao somar entre merchants."
+    type: simple
+    type_params:
+      measure: unique_customers
