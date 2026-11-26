@@ -1,0 +1,12 @@
+name: finlend
+version: "1.0.0"
+config-version: 2
+profile: finlend
+
+model-paths: ["models"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+models:
+  finlend:
+    +materialized: view
