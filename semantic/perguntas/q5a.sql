@@ -1,5 +1,4 @@
-⠋ Initiating query…⠙ Initiating query…✔ Success 🦄 - query completed after 0.03 seconds
-🔎 SQL (remove --explain to see data or add --show-dataflow-plan to see the generated dataflow plan):
+-- SQL gerado pelo MetricFlow (mf query --explain)
 
 SELECT
   DATE_TRUNC('quarter', created_date_brt) AS metric_time__quarter

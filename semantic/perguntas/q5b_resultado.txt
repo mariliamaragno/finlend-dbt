@@ -1,4 +1,3 @@
-⠋ Initiating query…⠙ Initiating query…✔ Success 🦄 - query completed after 0.06 seconds
 merchant      unique_customers
 ----------  ------------------
 M016                       125

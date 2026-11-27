@@ -1,4 +1,3 @@
-⠋ Initiating query…⠙ Initiating query…✔ Success 🦄 - query completed after 0.05 seconds
 metric_time__day       refunded_transactions
 -------------------  -----------------------
 2026-11-20T00:00:00                        3
