@@ -70,11 +70,36 @@ models:
     description: >
       Fato de transacoes. Grao: uma linha por transaction_id, com o status mais
       recente. Datas em horario de Brasilia. Nao contem taxas (ver fct_settlements).
+    config:
+      meta:
+        grain: transaction_id
+        timezone: America/Sao_Paulo
+        default_time_column: created_date_brt
+        llm_hint: "Para receita da FinLend use fct_settlements.fee_amount_cents, nunca amount_cents."
     columns:
       - name: transaction_id
         tests:
           - unique
           - not_null
+      - name: created_date_brt
+        description: "Data de criacao em horario de Brasilia. Use para 'hoje', 'ultimo mes', 'trimestre'."
+        config:
+          meta:
+            llm_hint: "Nao use created_at (UTC) para filtrar por dia."
+      - name: status_updated_date_brt
+        description: "Data da ultima mudanca de status, em Brasilia. Use para 'estornadas hoje'."
+      - name: tpv_cents
+        description: "Valor capturado em centavos (inclui depois estornadas). Divida por 100 para reais."
+        config:
+          meta:
+            unit: centavos_brl
+      - name: net_tpv_cents
+        description: "Valor capturado que continua capturado, em centavos."
+        config:
+          meta:
+            unit: centavos_brl
+      - name: customer_id
+        description: "Cliente. Contagem distinta nao e aditiva entre merchants."
       - name: merchant_id
         tests:
           - not_null
