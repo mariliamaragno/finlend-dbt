@@ -21,7 +21,7 @@ Resultado esperado no lote 1: `PASS=32 WARN=1` (o aviso é intencional, ver Part
 
 ## Premissas
 
-* **O repositório `finlend-dbt` não foi recebido**, só o enunciado. O legado foi recriado a partir do PDF, sem corrigir a lógica, e os dados são sintéticos (`scripts/gerar_dados.py`, seed fixa). O gerador segue as regras do enunciado: 16.110 linhas de transação (7.998 transações, jun–nov/2026), 20 merchants e 2.929 repasses no lote 1. As armadilhas injetadas estão listadas no topo do script.
+* A base de dados para simulação das perguntas feitas foi gerada a partir do PDF, sem corrigir a lógica, e os dados são sintéticos (`scripts/gerar_dados.py`, seed fixa). O gerador segue as regras do enunciado: 16.110 linhas de transação (7.998 transações, jun–nov/2026), 20 merchants e 2.929 repasses no lote 1. As armadilhas injetadas estão listadas no topo do script.
 * **Adaptações de dialeto no legado** (BigQuery → DuckDB), comentadas no código: `CURRENT_TIMESTAMP()` → `CURRENT_TIMESTAMP`; `IN UNNEST(...)` → `list_contains(...)`; `partition_by` comentado.
 * **"Agora"** é o maior `_ingested_at` de `raw.transactions`: 20/11/2026 às 11:49 (Brasília) no lote 1.
 * O estado legado está marcado com a tag `legado-diagnostico`.
@@ -45,7 +45,7 @@ Consultas em [`docs/diagnostico_legado.sql`](docs/diagnostico_legado.sql), medid
 
 ## Parte 2: Refatoração
 
-**Por que esses 3 problemas (1, 2 e 3):** são os que produzem números errados hoje, e são exatamente a reclamação "os números nunca batem". O fuso (4) entrou junto porque a correção é uma linha no staging. Custo e documentação não alteram o valor reportado, então ficaram para depois.
+**Por que esses 3 problemas (1, 2 e 3):** são os que produzem números errados hoje e foram listados como inconsistentes comparando análises por pessoas diferentes. O fuso (4) entrou junto porque a correção é uma linha no staging. Custo e documentação não alteram o valor reportado, então ficaram para depois.
 
 |Camada|Modelo|Grão|
 |-|-|-|
@@ -107,7 +107,7 @@ Comandos, SQL gerado (`--explain`) e saídas em [`semantic/perguntas/`](semantic
 
 ## Parte 5: Decisões
 
-**Processo.** Comecei lendo o código legado e anotando os problemas antes de rodar qualquer coisa. Como o repositório não veio, recriei o legado e gerei os dados. Depois medi cada problema com uma consulta, o que mudou minha leitura do item 3: eu esperava ver estornos com sinal negativo em dobro, mas o problema real era que nenhum estorno chegava ao mart. Priorizei pelo critério "isso produz um número errado hoje?". Fiz o incremental antes da camada semântica, porque ela depende da fato final.
+**Processo.** Comecei lendo o código legado e anotando os problemas antes de rodar qualquer coisa. Com ausência de repositório, recriei o legado e gerei os dados. Depois medi cada problema com uma consulta, o que mudou minha leitura do item 3: eu esperava ver estornos com sinal negativo em dobro, mas o problema real era que nenhum estorno chegava ao mart. Priorizei pelo critério "isso produz um número errado hoje?". Fiz o incremental antes da camada semântica, porque ela depende da fato final.
 
 **Ambiguidades e decisões:**
 
